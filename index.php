@@ -1472,9 +1472,34 @@ function render_listing(array $papers): void {
         'Jonathan Cohler — Papers',
         'peer-reviewed, under review, and preprints by Jonathan Cohler.'
     );
+
+    // Subtitle counts per status. Same rule as the cards: blank status = Peer-reviewed.
+    // Categories with zero papers are dropped from the line.
+    $status_counts = ['peer-reviewed' => 0, 'under review' => 0, 'preprints' => 0];
+    foreach ($papers as $p) {
+        $st = $p['status'] ?? '';
+        if ($st === '')                 $status_counts['peer-reviewed']++;
+        elseif ($st === 'Under review') $status_counts['under review']++;
+        elseif ($st === 'Preprint')     $status_counts['preprints']++;
+    }
+    $subtitle_parts = [];
+    foreach ($status_counts as $label => $n) {
+        if ($n > 0) $subtitle_parts[] = $label . ' (' . $n . ')';
+    }
+    $np = count($subtitle_parts);
+    if ($np === 0) {
+        $subtitle = 'peer-reviewed, under review, and preprints';
+    } elseif ($np === 1) {
+        $subtitle = $subtitle_parts[0];
+    } elseif ($np === 2) {
+        $subtitle = $subtitle_parts[0] . ' and ' . $subtitle_parts[1];
+    } else {
+        $last_part = array_pop($subtitle_parts);
+        $subtitle = implode(', ', $subtitle_parts) . ', and ' . $last_part;
+    }
 ?>
     <h1>Jonathan Cohler</h1>
-    <h2>peer-reviewed, under review, and preprints</h2>
+    <h2><?= htmlspecialchars($subtitle) ?></h2>
 
     <div class="lean-note">
         <span class="paper-status lean">λ Lean</span>
