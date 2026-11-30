@@ -1497,13 +1497,25 @@ function render_listing(array $papers): void {
         $last_part = array_pop($subtitle_parts);
         $subtitle = implode(', ', $subtitle_parts) . ', and ' . $last_part;
     }
+
+    // Lean count: number of papers (not repos) with at least one lean_repos entry.
+    $lean_count = 0;
+    foreach ($papers as $p) {
+        if (lean_repos($p)) $lean_count++;
+    }
 ?>
     <h1>Jonathan Cohler</h1>
     <h2><?= htmlspecialchars($subtitle) ?></h2>
 
     <div class="lean-note">
         <span class="paper-status lean">λ Lean</span>
-        Papers carrying this badge have a companion Lean 4 repository in which the paper's theorems are formally stated and machine-verified by the Lean proof checker. Click the badge to open the repository. For password-protected papers the badge becomes a link once the paper is unlocked.
+        Lean is a computer proof checker. It accepts a theorem only if every logical step checks, with nothing taken on trust. In November 2026 the Lean community used it to certify the proof of the Riemann Hypothesis.
+        <?php if ($lean_count > 0): ?>
+        <strong><?= $lean_count ?> paper<?= $lean_count === 1 ? '' : 's' ?></strong> carr<?= $lean_count === 1 ? 'ies' : 'y' ?> this badge. <?= $lean_count === 1 ? 'It' : 'Each' ?> has a companion Lean 4 repository in which the paper's theorems are formally stated and machine-verified.
+        <?php if ($lean_count === 1): ?>To our knowledge, this is the <strong>first climate science paper</strong> with machine-verified theorems.<?php else: ?>To our knowledge, these are the <strong>first climate science papers</strong> with machine-verified theorems.<?php endif; ?>
+        <?php else: ?>
+        Papers carrying this badge have a companion Lean 4 repository in which the paper's theorems are formally stated and machine-verified by the Lean proof checker.
+        <?php endif; ?> Click the badge to open the repository. For password-protected papers the badge becomes a link once the paper is unlocked.
     </div>
 
     <?php foreach ($papers as $slug => $paper): ?>
